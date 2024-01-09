@@ -51,14 +51,14 @@ def run_pipeline(custom_args, beam_args):
 
     with beam.Pipeline(options=opts) as p:
         print("entrada",entrada)
-        lineas = p | beam.io.ReadFromText(entrada)
-        palabras = lineas | beam.FlatMap(lambda l: l.split())
-        partido = palabras | beam.Map(sanitizar_palabras)
-        contadas = partido | beam.combiners.Count.PerElement()
-        palabras_top_lista = contadas | beam.combiners.Top.Of(npalabras, key=lambda kv: kv[1])
-        palabras_top =palabras_top_lista |  beam.FlatMap(lambda x:x)
-        formateado = palabras_top | beam.Map(lambda kv: "%s,%d" % (kv[0],kv[1]))
-        formateado | beam.io.WriteToText(salida)
+        lineas = p | "Leer Entrada">> beam.io.ReadFromText(entrada)
+        palabras = lineas | "Pasamos a palabrasa">> beam.FlatMap(lambda l: l.split())
+        partido = palabras | "Sanitizamos">>  beam.Map(sanitizar_palabras)
+        contadas = partido | "Contamos">>  beam.combiners.Count.PerElement()
+        palabras_top_lista = contadas | "Ranking">>  beam.combiners.Top.Of(npalabras, key=lambda kv: kv[1])
+        palabras_top =palabras_top_lista | "Devuelve Lista">>  beam.FlatMap(lambda x:x)
+        formateado = palabras_top | "Formateamos">> beam.Map(lambda kv: "%s,%d" % (kv[0],kv[1]))
+        formateado | "Escribimos archivo">> beam.io.WriteToText(salida)
 
 
 if __name__ == '__main__':
